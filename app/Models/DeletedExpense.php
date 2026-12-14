@@ -40,7 +40,7 @@ class DeletedExpense extends Model
      * Purge entries older than KEEP_DAYS, across every family: the scheduled
      * prune runs with no family resolved, so it names the one scope it skips.
      *
-     * @return Builder<self>
+     * @return Builder<static>
      */
     public function prunable(): Builder
     {

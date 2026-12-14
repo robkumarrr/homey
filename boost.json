@@ -10,12 +10,12 @@
     "sail": false,
     "skills": [
         "infer-conventions",
+        "deploying-to-cloud",
         "fortify-development",
         "laravel-best-practices",
         "testing-best-practices",
         "wayfinder-development",
         "inertia-vue-development",
-        "tailwindcss-development",
-        "deploying-laravel-cloud"
+        "tailwindcss-development"
     ]
 }

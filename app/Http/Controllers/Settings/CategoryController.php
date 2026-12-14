@@ -7,6 +7,8 @@ use App\Http\Requests\Settings\CategoryStoreRequest;
 use App\Http\Requests\Settings\CategoryUpdateRequest;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,6 +48,8 @@ class CategoryController extends Controller
             'position' => (Category::max('position') ?? -1) + 1,
         ]);
 
+        Log::info('category.created', ['category_id' => $category->id]);
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Added ":name".', ['name' => $category->name])]);
 
         return back();
@@ -64,6 +68,8 @@ class CategoryController extends Controller
 
         $category->update($request->validated());
 
+        Log::info('category.updated', ['category_id' => $category->id, 'changes' => Arr::except($category->getChanges(), ['updated_at'])]);
+
         $this->toastWithUndo(__('Saved ":name".', ['name' => $category->name]), [
             'url' => route('categories.update', $category),
             'method' => 'patch',
@@ -80,12 +86,16 @@ class CategoryController extends Controller
     public function archive(Category $category): RedirectResponse
     {
         if (Category::query()->whereNull('archived_at')->whereKeyNot($category->id)->doesntExist()) {
+            Log::warning('category.archive_refused', ['category_id' => $category->id, 'reason' => 'last_active']);
+
             Inertia::flash('toast', ['type' => 'error', 'message' => __('Keep at least one category.')]);
 
             return back();
         }
 
         $category->forceFill(['archived_at' => now()])->save();
+
+        Log::info('category.archived', ['category_id' => $category->id]);
 
         $this->toastWithUndo(__('Archived ":name".', ['name' => $category->name]), [
             'url' => route('categories.unarchive', $category),
@@ -101,6 +111,8 @@ class CategoryController extends Controller
     public function unarchive(Category $category): RedirectResponse
     {
         $category->forceFill(['archived_at' => null])->save();
+
+        Log::info('category.unarchived', ['category_id' => $category->id]);
 
         $this->toastWithUndo(__('Unarchived ":name".', ['name' => $category->name]), [
             'url' => route('categories.archive', $category),

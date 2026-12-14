@@ -10,6 +10,8 @@ use App\Http\Requests\Finances\ExpenseUpdateRequest;
 use App\Models\Expense;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Every change confirms with a toast whose Undo replays the opposite request:
@@ -60,6 +62,8 @@ class ExpenseController extends Controller
             'paid_on' => $request->string('paid_on')->toString(),
             'payment_method_id' => $request->integer('payment_method_id') ?: null,
         ]);
+
+        Log::info('expense.updated', ['expense_id' => $expense->id, 'changes' => Arr::except($expense->getChanges(), ['updated_at'])]);
 
         $this->toastWithUndo(__('Saved ":name".', ['name' => $expense->name]), [
             'url' => route('finances.expenses.update', $expense),

@@ -6,6 +6,7 @@ use App\Enums\FamilyRole;
 use App\Models\Family;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class CreateFamily
@@ -28,6 +29,8 @@ class CreateFamily
             $family->houses()->create(['name' => 'Our house']);
 
             $this->createDefaultCategories->handle($family);
+
+            Log::info('family.created', ['family_id' => $family->id, 'owner_id' => $owner->id]);
 
             return $family;
         });

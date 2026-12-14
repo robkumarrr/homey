@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\DeletedExpense;
 use App\Models\Expense;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class RestoreExpense
 {
@@ -20,6 +21,8 @@ class RestoreExpense
             $expense->save();
 
             $deleted->delete();
+
+            Log::info('expense.restored', ['expense_id' => $expense->id]);
 
             return $expense;
         });

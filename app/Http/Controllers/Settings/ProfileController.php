@@ -8,7 +8,9 @@ use App\Http\Requests\Settings\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -38,6 +40,8 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        Log::info('profile.updated', ['changed' => array_keys(Arr::except($request->user()->getChanges(), ['updated_at']))]);
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
 
         return to_route('profile.edit');
@@ -53,6 +57,8 @@ class ProfileController extends Controller
         Auth::logout();
 
         $user->delete();
+
+        Log::info('account.deleted', ['user_id' => $user->id]);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

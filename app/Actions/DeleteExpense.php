@@ -6,6 +6,7 @@ use App\Models\DeletedExpense;
 use App\Models\Expense;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DeleteExpense
 {
@@ -25,6 +26,8 @@ class DeleteExpense
             $deleted->save();
 
             $expense->delete();
+
+            Log::info('expense.deleted', ['expense_id' => $expense->id, 'deleted_expense_id' => $deleted->id]);
 
             return $deleted;
         });

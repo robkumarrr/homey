@@ -9,6 +9,7 @@ use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Sets what a bill costs on one of its due dates: for just that date (a
@@ -25,12 +26,14 @@ class CommitmentAmountController extends Controller
     {
         $dueOn = CarbonImmutable::parse($request->string('due_on')->toString());
         $undo = ['due_on' => $dueOn->toDateString()];
+        $logged = ['commitment_id' => $commitment->id, 'due_on' => $dueOn->toDateString()];
 
-        DB::transaction(function () use ($request, $commitment, $dueOn, &$undo) {
+        DB::transaction(function () use ($request, $commitment, $dueOn, &$undo, &$logged) {
             if ($request->has('month_amount')) {
                 $exception = $commitment->exceptions()->where('original_due_on', $dueOn->toDateString())->first();
                 $undo['month_amount'] = $this->toInput($exception?->amount_cents);
                 $amountCents = $this->cents($request->input('month_amount'));
+                $logged['month_amount_cents'] = $amountCents;
 
                 $amountCents === null
                     ? $exception?->delete()
@@ -41,12 +44,15 @@ class CommitmentAmountController extends Controller
                 $change = $commitment->amounts()->where('effective_on', $dueOn->toDateString())->first();
                 $undo['onward_amount'] = $this->toInput($change?->amount_cents);
                 $amountCents = $this->cents($request->input('onward_amount'));
+                $logged['onward_amount_cents'] = $amountCents;
 
                 $amountCents === null
                     ? $change?->delete()
                     : $commitment->amounts()->updateOrCreate(['effective_on' => $dueOn->toDateString()], ['amount_cents' => $amountCents]);
             }
         });
+
+        Log::info('commitment.amount_set', $logged);
 
         $this->toastWithUndo(__('Updated ":name" for :date.', ['name' => $commitment->name, 'date' => $dueOn->format('M j')]), [
             'url' => route('finances.commitments.amounts.update', $commitment),

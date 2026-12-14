@@ -7,7 +7,9 @@ use App\Http\Requests\Finances\CommitmentStoreRequest;
 use App\Http\Requests\Finances\CommitmentUpdateRequest;
 use App\Models\Commitment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 /**
@@ -34,6 +36,8 @@ class CommitmentController extends Controller
 
             return $commitment;
         });
+
+        Log::info('commitment.created', ['commitment_id' => $commitment->id, 'amount_cents' => $request->amountCents()]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Added ":name".', ['name' => $commitment->name])]);
 
@@ -75,6 +79,8 @@ class CommitmentController extends Controller
             }
         });
 
+        Log::info('commitment.updated', ['commitment_id' => $commitment->id, 'changes' => Arr::except($commitment->getChanges(), ['updated_at'])]);
+
         $this->toastWithUndo(__('Saved ":name".', ['name' => $commitment->name]), [
             'url' => route('finances.commitments.update', $commitment),
             'method' => 'patch',
@@ -91,6 +97,8 @@ class CommitmentController extends Controller
     {
         $commitment->forceFill(['archived_at' => now()])->save();
 
+        Log::info('commitment.archived', ['commitment_id' => $commitment->id]);
+
         $this->toastWithUndo(__('Archived ":name".', ['name' => $commitment->name]), [
             'url' => route('finances.commitments.unarchive', $commitment),
             'method' => 'delete',
@@ -105,6 +113,8 @@ class CommitmentController extends Controller
     public function unarchive(Commitment $commitment): RedirectResponse
     {
         $commitment->forceFill(['archived_at' => null])->save();
+
+        Log::info('commitment.unarchived', ['commitment_id' => $commitment->id]);
 
         $this->toastWithUndo(__('Unarchived ":name".', ['name' => $commitment->name]), [
             'url' => route('finances.commitments.archive', $commitment),

@@ -7,6 +7,8 @@ use App\Http\Requests\Settings\PaymentMethodStoreRequest;
 use App\Http\Requests\Settings\PaymentMethodUpdateRequest;
 use App\Models\PaymentMethod;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,6 +48,8 @@ class PaymentMethodController extends Controller
             'position' => (PaymentMethod::max('position') ?? -1) + 1,
         ]);
 
+        Log::info('payment_method.created', ['payment_method_id' => $paymentMethod->id]);
+
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Added ":name".', ['name' => $paymentMethod->name])]);
 
         return back();
@@ -64,6 +68,8 @@ class PaymentMethodController extends Controller
 
         $paymentMethod->update($request->validated());
 
+        Log::info('payment_method.updated', ['payment_method_id' => $paymentMethod->id, 'changes' => Arr::except($paymentMethod->getChanges(), ['updated_at'])]);
+
         $this->toastWithUndo(__('Saved ":name".', ['name' => $paymentMethod->name]), [
             'url' => route('payment-methods.update', $paymentMethod),
             'method' => 'patch',
@@ -80,6 +86,8 @@ class PaymentMethodController extends Controller
     {
         $paymentMethod->forceFill(['archived_at' => now()])->save();
 
+        Log::info('payment_method.archived', ['payment_method_id' => $paymentMethod->id]);
+
         $this->toastWithUndo(__('Archived ":name".', ['name' => $paymentMethod->name]), [
             'url' => route('payment-methods.unarchive', $paymentMethod),
             'method' => 'delete',
@@ -94,6 +102,8 @@ class PaymentMethodController extends Controller
     public function unarchive(PaymentMethod $paymentMethod): RedirectResponse
     {
         $paymentMethod->forceFill(['archived_at' => null])->save();
+
+        Log::info('payment_method.unarchived', ['payment_method_id' => $paymentMethod->id]);
 
         $this->toastWithUndo(__('Unarchived ":name".', ['name' => $paymentMethod->name]), [
             'url' => route('payment-methods.archive', $paymentMethod),

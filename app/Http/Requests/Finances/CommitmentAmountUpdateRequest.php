@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class CommitmentAmountUpdateRequest extends FormRequest
@@ -29,6 +30,7 @@ class CommitmentAmountUpdateRequest extends FormRequest
                 'date_format:Y-m-d',
                 function (string $attribute, string $value, Closure $fail) use ($commitment) {
                     if (! $commitment->isDueOn(CarbonImmutable::parse($value))) {
+                        Log::warning('commitment.amount_refused', ['commitment_id' => $commitment->id, 'due_on' => $value, 'reason' => 'not_a_due_date']);
                         $fail('That isn\'t one of this bill\'s due dates.');
                     }
                 },

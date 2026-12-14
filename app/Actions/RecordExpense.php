@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Expense;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class RecordExpense
 {
@@ -28,6 +29,8 @@ class RecordExpense
         ]);
         $expense->created_by = $recordedBy->id;
         $expense->save();
+
+        Log::info('expense.recorded', ['expense_id' => $expense->id, 'amount_cents' => $amountCents]);
 
         return $expense;
     }

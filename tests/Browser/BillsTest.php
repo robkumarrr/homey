@@ -103,7 +103,8 @@ test('a month\'s amount can be entered, and a fixed bill\'s changed from a month
 });
 
 test('new bills and expenses start in the month being viewed', function () {
-    $viewing = now()->subMonthsNoOverflow(2);
+    $today = $this->family->today();
+    $viewing = $today->subMonthsNoOverflow(2);
 
     visit(route('finances', ['month' => $viewing->format('Y-m')]))
         ->click('@add-button')
@@ -112,6 +113,6 @@ test('new bills and expenses start in the month being viewed', function () {
         ->assertValue('bill-starts-on', $viewing->toDateString())
         ->navigate(route('finances'))
         ->click('@add-bill-button')
-        ->assertValue('bill-starts-on', now()->toDateString())
+        ->assertValue('bill-starts-on', $today->toDateString())
         ->assertNoJavaScriptErrors();
 });

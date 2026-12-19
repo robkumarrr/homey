@@ -15,13 +15,15 @@ class CreateFamily
 
     /**
      * Create a family owned by the given member, with its first house and
-     * the default categories.
+     * the default categories. It lives in the given timezone, usually the
+     * owner's browser's, or Toronto when that isn't a known one.
      */
-    public function handle(User $owner): Family
+    public function handle(User $owner, ?string $timezone = null): Family
     {
-        return DB::transaction(function () use ($owner): Family {
+        return DB::transaction(function () use ($owner, $timezone): Family {
             $family = Family::create([
                 'name' => Str::before($owner->name, ' ')."'s family",
+                'timezone' => in_array($timezone, Family::timezones(), true) ? $timezone : Family::DEFAULT_TIMEZONE,
             ]);
 
             $family->members()->attach($owner, ['role' => FamilyRole::Owner]);
@@ -30,7 +32,7 @@ class CreateFamily
 
             $this->createDefaultCategories->handle($family);
 
-            Log::info('family.created', ['family_id' => $family->id, 'owner_id' => $owner->id]);
+            Log::info('family.created', ['family_id' => $family->id, 'owner_id' => $owner->id, 'timezone' => $family->timezone]);
 
             return $family;
         });

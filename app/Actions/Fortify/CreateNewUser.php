@@ -17,7 +17,8 @@ class CreateNewUser implements CreatesNewUsers
     public function __construct(private CreateFamily $createFamily) {}
 
     /**
-     * Validate and create a newly registered user, along with their family.
+     * Validate and create a newly registered user, along with their family
+     * in the timezone their browser reported.
      *
      * @param  array<string, string>  $input
      */
@@ -35,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
                 'password' => $input['password'],
             ]);
 
-            $this->createFamily->handle($user);
+            $this->createFamily->handle($user, $input['timezone'] ?? null);
 
             return $user;
         });

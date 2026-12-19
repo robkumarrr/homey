@@ -22,22 +22,12 @@ export function formatDay(isoDate: string): string {
     return dayFormat.format(new Date(year, month - 1, day));
 }
 
-/** Today in the viewer's own timezone, as YYYY-MM-DD. */
-export function todayIso(): string {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-
-    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 /**
  * The date a new expense or bill starts on while viewing `month` (YYYY-MM):
- * today in the current month, otherwise the same day of that month, clamped
- * to its last day.
+ * `today` (the family's, YYYY-MM-DD) in the current month, otherwise the same
+ * day of that month, clamped to its last day.
  */
-export function defaultDateIn(month: string): string {
-    const today = todayIso();
-
+export function defaultDateIn(month: string, today: string): string {
     if (today.startsWith(month)) {
         return today;
     }

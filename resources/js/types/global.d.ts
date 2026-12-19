@@ -19,6 +19,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             house: House | null;
+            /** Today in the family's timezone (YYYY-MM-DD), null when signed out. */
+            today: string | null;
             [key: string]: unknown;
         };
     }

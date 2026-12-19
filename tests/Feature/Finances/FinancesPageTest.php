@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Category;
+use App\Models\Commitment;
 use App\Models\Expense;
 use App\Models\PaymentMethod;
 use App\Models\User;
@@ -32,6 +33,30 @@ test('finances shows the current month\'s expenses and what was spent', function
             ->where('expenses.1.paid_on', '2026-11-01')
             ->where('spentCents', 2499)
             ->has('categories', 9));
+});
+
+test('this month and today are the family\'s, not the server\'s', function () {
+    $this->travelTo('2026-12-01 02:00:00');
+    $bill = Commitment::factory()->costing(2099)->create(['family_id' => $this->family->id, 'category_id' => $this->category->id, 'starts_on' => '2026-10-30']);
+
+    $this->actingAs($this->user)
+        ->get(route('finances'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('today', '2026-11-30')
+            ->where('month', '2026-11')
+            ->where('commitments.0.id', $bill->id)
+            ->where('commitments.0.next_due_on', '2026-11-30'));
+});
+
+test('a family ahead of the server is already in the next month', function () {
+    $this->travelTo('2026-11-30 12:00:00');
+    $this->family->update(['timezone' => 'Pacific/Auckland']);
+
+    $this->actingAs($this->user)
+        ->get(route('finances'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('today', '2026-12-01')
+            ->where('month', '2026-12'));
 });
 
 test('another month can be chosen', function () {

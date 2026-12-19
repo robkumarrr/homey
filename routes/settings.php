@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\CategoryController;
+use App\Http\Controllers\Settings\FamilyController;
 use App\Http\Controllers\Settings\HouseController;
 use App\Http\Controllers\Settings\PaymentMethodController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -25,6 +26,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
+
+    Route::get('settings/family', [FamilyController::class, 'edit'])->name('family.edit');
+    Route::patch('settings/family', [FamilyController::class, 'update'])->name('family.update');
 
     Route::get('settings/house', [HouseController::class, 'edit'])->name('house.edit');
     Route::patch('settings/house', [HouseController::class, 'update'])->name('house.update');

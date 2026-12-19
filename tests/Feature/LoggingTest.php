@@ -86,6 +86,7 @@ test('every change to the family\'s records logs one line naming it', function (
     'archive a bill' => ['commitment.archived', fn () => ['post', route('finances.commitments.archive', familyBill()), []]],
     'unarchive a bill' => ['commitment.unarchived', fn () => ['delete', route('finances.commitments.unarchive', familyBill()), []]],
     'change a bill\'s amount' => ['commitment.amount_set', fn () => ['put', route('finances.commitments.amounts.update', familyBill()), ['due_on' => '2026-12-05', 'month_amount' => '95']]],
+    'edit the family' => ['family.updated', fn () => ['patch', route('family.update'), ['name' => 'The Kumars', 'timezone' => 'America/Vancouver']]],
     'edit the house' => ['house.updated', fn () => ['patch', route('house.update'), ['name' => 'The cottage', 'address' => '']]],
     'edit the profile' => ['profile.updated', fn () => ['patch', route('profile.update'), ['name' => 'Bridget', 'email' => 'bridget@example.com']]],
 ]);

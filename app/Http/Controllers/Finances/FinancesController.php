@@ -8,6 +8,7 @@ use App\Models\Commitment;
 use App\Models\DeletedExpense;
 use App\Models\Expense;
 use App\Models\PaymentMethod;
+use App\Support\Tenancy\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,16 +20,18 @@ class FinancesController extends Controller
      * Show one month of bills and spending, the current month by default.
      * Expenses are counted in the month they were paid (cash basis, ADR 0009),
      * and bill dates are computed from each schedule, never stored (ADR 0002).
+     * "This month" and "today" are the family's own (ADR 0013).
      */
-    public function index(Request $request): Response
+    public function index(Request $request, Tenant $tenant): Response
     {
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
         ]);
 
+        $today = $tenant->today();
         $month = isset($validated['month'])
             ? CarbonImmutable::createFromFormat('!Y-m', $validated['month'])
-            : CarbonImmutable::now()->startOfMonth();
+            : $today->startOfMonth();
 
         $expenses = Expense::query()
             ->whereBetween('paid_on', [$month->toDateString(), $month->endOfMonth()->toDateString()])
@@ -36,8 +39,7 @@ class FinancesController extends Controller
             ->orderByDesc('id')
             ->get(['id', 'name', 'category_id', 'payment_method_id', 'amount_cents', 'paid_on']);
 
-        $commitments = Commitment::query()->with(['amounts', 'exceptions'])->orderBy('name')->get();
-        $today = CarbonImmutable::today();
+        $commitments = Commitment::query()->with(['amounts', 'exceptions', 'family'])->orderBy('name')->get();
 
         return Inertia::render('Finances', [
             'month' => $month->format('Y-m'),

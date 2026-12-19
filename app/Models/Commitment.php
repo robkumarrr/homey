@@ -89,7 +89,7 @@ class Commitment extends Model
     {
         $this->load(['amounts', 'exceptions']);
 
-        $today = CarbonImmutable::today();
+        $today = $this->family->today();
         $until = $today->endOfMonth()->max($this->recurrence()->nextOnOrAfter($today) ?? $today);
         $enteredLater = $this->amounts
             ->map(fn (CommitmentAmount $amount) => $amount->effective_on)
@@ -162,11 +162,15 @@ class Commitment extends Model
 
     /**
      * The bill's due dates. They stop after its final payment date, and an
-     * archived bill stops the day it was archived, keeping earlier months.
+     * archived bill stops the day it was archived where the family lives,
+     * keeping earlier months.
      */
     public function recurrence(): Recurrence
     {
-        $lastDates = array_filter([$this->ends_on, $this->archived_at?->startOfDay()->subDay()]);
+        $lastDates = array_filter([
+            $this->ends_on,
+            $this->archived_at === null ? null : $this->family->dateOf($this->archived_at)->subDay(),
+        ]);
 
         return new Recurrence(
             $this->starts_on,

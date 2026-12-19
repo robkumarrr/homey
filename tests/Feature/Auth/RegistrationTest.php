@@ -44,6 +44,33 @@ test('registering creates a family owned by the new member, with a first house',
         ->and(asFamily($family, fn () => $family->houses()->pluck('name')->all()))->toBe(['Our house']);
 });
 
+test('a new family lives in the timezone the browser reported', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Rob Kumar',
+        'email' => 'rob@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'timezone' => 'America/Vancouver',
+    ]);
+
+    expect(User::where('email', 'rob@example.com')->sole()->families()->sole()->timezone)->toBe('America/Vancouver');
+});
+
+test('a new family lives in Toronto when the browser reports no known timezone', function (?string $timezone) {
+    $this->post(route('register.store'), [
+        'name' => 'Rob Kumar',
+        'email' => 'rob@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'timezone' => $timezone,
+    ])->assertSessionHasNoErrors();
+
+    expect(User::where('email', 'rob@example.com')->sole()->families()->sole()->timezone)->toBe('America/Toronto');
+})->with([
+    'none' => [null],
+    'unknown' => ['Mars/Olympus_Mons'],
+]);
+
 test('a new family starts with its own copy of the default categories', function () {
     $this->post(route('register.store'), [
         'name' => 'Rob Kumar',

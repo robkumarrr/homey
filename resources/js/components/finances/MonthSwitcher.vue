@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight } from '@lucide/vue';
 import { computed } from 'vue';
 import { finances } from '@/routes';
@@ -14,9 +14,11 @@ const shift = (step: number): string => {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 };
 
-const now = new Date();
-const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-const isCurrentMonth = computed(() => props.month === currentMonth);
+/** The family's current month, which can differ from this device's. */
+const page = usePage();
+const isCurrentMonth = computed(
+    () => page.props.today?.slice(0, 7) === props.month,
+);
 
 const label = computed(() => {
     const [year, month] = props.month.split('-').map(Number);

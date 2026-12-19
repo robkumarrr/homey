@@ -45,6 +45,9 @@ class HandleInertiaRequests extends Middleware
             'house' => fn (): ?array => app(Tenant::class)->resolved()
                 ? app(Tenant::class)->house()->only(['id', 'name'])
                 : null,
+            'today' => fn (): ?string => app(Tenant::class)->resolved()
+                ? app(Tenant::class)->today()->toDateString()
+                : null,
         ];
     }
 }

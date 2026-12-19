@@ -14,6 +14,9 @@ defineProps<{
     passwordRules: string;
 }>();
 
+/** The new family starts in this browser's timezone. */
+const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 defineOptions({
     layout: {
         title: 'Create an account',
@@ -31,6 +34,7 @@ defineOptions({
         v-slot="{ errors, processing }"
         class="flex flex-col gap-6"
     >
+        <input type="hidden" name="timezone" :value="timezone" />
         <div class="grid gap-6">
             <div class="grid gap-2">
                 <Label for="name">Name</Label>

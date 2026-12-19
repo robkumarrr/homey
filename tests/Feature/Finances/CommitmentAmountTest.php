@@ -245,6 +245,26 @@ test('switching to changing each time keeps a later month\'s amount entered for 
         ->toBe(['2026-12' => 9000, '2027-01' => null, '2027-02' => 9500, '2027-03' => null]);
 });
 
+test('switching to changing each time keeps the amounts shown in the family\'s own month', function () {
+    $this->travelTo('2026-11-30 12:00:00');
+    $this->family->update(['timezone' => 'Pacific/Auckland']);
+    $bill = Commitment::factory()->costing(9000)->create([
+        'family_id' => $this->family->id,
+        'category_id' => $this->category->id,
+        'name' => 'Groceries',
+        'frequency' => 'weekly',
+        'starts_on' => '2026-11-02',
+    ]);
+
+    $this->actingAs($this->user)
+        ->patch(route('finances.commitments.update', $bill), editedBill($bill, ['amount_varies' => '1']))
+        ->assertSessionHasNoErrors();
+
+    $december = $this->actingAs($this->user)->get(route('finances', ['month' => '2026-12']))->inertiaProps('occurrences');
+
+    expect(array_column($december, 'amount_cents'))->toBe([9000, 9000, 9000, 9000]);
+});
+
 test('months added by starting earlier while switching to changing each time ask for their amount', function () {
     $bill = decemberBill();
     $this->actingAs($this->user)->patch(route('finances.commitments.update', $bill), editedBill($bill, ['starts_on' => '2026-10-05']));

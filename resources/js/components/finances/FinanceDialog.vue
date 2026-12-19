@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import BillForm from '@/components/finances/BillForm.vue';
 import ExpenseForm from '@/components/finances/ExpenseForm.vue';
@@ -29,7 +30,11 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true });
 const mode = defineModel<'expense' | 'bill'>('mode', { required: true });
 
-const defaultDate = computed(() => defaultDateIn(props.month));
+const page = usePage();
+
+const defaultDate = computed(() =>
+    defaultDateIn(props.month, page.props.today ?? `${props.month}-01`),
+);
 
 const editing = computed(() => props.expense !== null || props.bill !== null);
 

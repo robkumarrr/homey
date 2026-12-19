@@ -231,6 +231,17 @@ test('finances lists the month\'s due dates of every bill, computed from its sch
             ->where('commitments.2.next_due_on', '2026-11-15'));
 });
 
+test('a bill archived late in the evening stops from that evening\'s date where the family lives', function () {
+    $this->travelTo('2026-12-01 03:00:00');
+    $bill = aBill(['starts_on' => '2026-01-30']);
+
+    $this->actingAs($this->user)->post(route('finances.commitments.archive', $bill));
+
+    $this->actingAs($this->user)
+        ->get(route('finances', ['month' => '2026-11']))
+        ->assertInertia(fn (Assert $page) => $page->where('occurrences', []));
+});
+
 test('a bill stops after its final payment date', function () {
     $this->travelTo('2026-11-08');
     aBill(['starts_on' => '2026-01-15', 'ends_on' => '2026-10-15']);

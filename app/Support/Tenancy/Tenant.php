@@ -4,6 +4,7 @@ namespace App\Support\Tenancy;
 
 use App\Models\Family;
 use App\Models\House;
+use Carbon\CarbonImmutable;
 use Closure;
 
 /**
@@ -43,6 +44,17 @@ class Tenant
     public function familyId(): int
     {
         return $this->family()->id;
+    }
+
+    /**
+     * Today's date where the family lives. Decide "today" with this, never
+     * the server's clock, which runs on UTC (ADR 0013).
+     *
+     * @throws TenantNotResolved
+     */
+    public function today(): CarbonImmutable
+    {
+        return $this->family()->today();
     }
 
     /**

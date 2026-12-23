@@ -19,6 +19,7 @@ class FamilyFactory extends Factory
     {
         return [
             'name' => fake()->lastName().' family',
+            'timezone' => Family::DEFAULT_TIMEZONE,
         ];
     }
 }

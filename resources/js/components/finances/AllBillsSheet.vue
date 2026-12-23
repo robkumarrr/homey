@@ -87,8 +87,8 @@ function unarchive(bill: Commitment): void {
             <SheetHeader>
                 <SheetTitle>All bills</SheetTitle>
                 <SheetDescription>
-                    Every bill and when it's next due. Archived bills stay in
-                    the months before they were archived.
+                    Every bill and when it's next due. Archived bills keep
+                    everything due up to the day they were archived.
                 </SheetDescription>
             </SheetHeader>
             <p

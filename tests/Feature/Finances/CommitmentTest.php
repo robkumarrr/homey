@@ -231,14 +231,33 @@ test('finances lists the month\'s due dates of every bill, computed from its sch
             ->where('commitments.2.next_due_on', '2026-11-15'));
 });
 
-test('a bill archived late in the evening stops from that evening\'s date where the family lives', function () {
-    $this->travelTo('2026-12-01 03:00:00');
-    $bill = aBill(['starts_on' => '2026-01-30']);
+test('a bill archived on a day it\'s due keeps that day\'s bill and none after, at any time of day', function (string $archivedAt) {
+    $this->travelTo($archivedAt);
+    $bill = aBill(['frequency' => 'weekly', 'starts_on' => '2026-11-23']);
 
     $this->actingAs($this->user)->post(route('finances.commitments.archive', $bill));
 
     $this->actingAs($this->user)
         ->get(route('finances', ['month' => '2026-11']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('occurrences', fn ($occurrences) => $occurrences->pluck('due_on')->all() === ['2026-11-23', '2026-11-30']));
+
+    $this->actingAs($this->user)
+        ->get(route('finances', ['month' => '2026-12']))
+        ->assertInertia(fn (Assert $page) => $page->where('occurrences', []));
+})->with([
+    'in the morning' => ['2026-11-30 15:00:00'],
+    'late in the evening, already tomorrow on the server' => ['2026-12-01 03:00:00'],
+]);
+
+test('a bill archived the evening before it\'s due drops that bill', function () {
+    $this->travelTo('2026-12-01 03:00:00');
+    $bill = aBill(['starts_on' => '2026-12-01']);
+
+    $this->actingAs($this->user)->post(route('finances.commitments.archive', $bill));
+
+    $this->actingAs($this->user)
+        ->get(route('finances', ['month' => '2026-12']))
         ->assertInertia(fn (Assert $page) => $page->where('occurrences', []));
 });
 
@@ -257,7 +276,7 @@ test('a bill stops after its final payment date', function () {
         ->assertInertia(fn (Assert $page) => $page->has('occurrences', 1));
 });
 
-test('an archived bill stops from the day it was archived but stays in earlier months', function () {
+test('an archived bill has no bills after the day it was archived but stays in earlier months', function () {
     $this->travelTo('2026-11-10');
     $bill = aBill(['starts_on' => '2026-01-15', 'archived_at' => now()]);
 

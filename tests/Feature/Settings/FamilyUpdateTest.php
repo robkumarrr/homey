@@ -30,12 +30,20 @@ test('family name and timezone can be updated', function () {
         ->timezone->toBe('America/Vancouver');
 });
 
-test('family name is required and the timezone must be a real one', function () {
+test('family name is required', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->patch(route('family.update'), ['name' => '', 'timezone' => 'Mars/Olympus_Mons'])
-        ->assertSessionHasErrors(['name', 'timezone']);
+        ->patch(route('family.update'), ['name' => '', 'timezone' => 'America/Toronto'])
+        ->assertSessionHasErrors(['name' => 'The name field is required.']);
+});
+
+test('family timezone must be a real one', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->patch(route('family.update'), ['name' => 'Ours', 'timezone' => 'Mars/Olympus_Mons'])
+        ->assertSessionHasErrors(['timezone' => 'The selected timezone is invalid.']);
 
     expect($user->currentFamily()->timezone)->toBe('America/Toronto');
 });

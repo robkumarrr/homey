@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDay } from '@/lib/money';
+import { deviceTimezone, timezoneLabel } from '@/lib/timezone';
 
 const props = defineProps<{
     family: {
@@ -23,7 +24,7 @@ const page = usePage();
 const timezone = ref(props.family.timezone);
 
 /** Offered as a shortcut when this device is somewhere else. */
-const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const thisDevice = deviceTimezone();
 </script>
 
 <template>
@@ -51,7 +52,7 @@ const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
                     name="name"
                     :default-value="family.name"
                     required
-                    placeholder="The Kumars"
+                    placeholder="Our family"
                 />
                 <InputError class="mt-2" :message="errors.name" />
             </div>
@@ -66,7 +67,7 @@ const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
                     :aria-invalid="errors.timezone !== undefined"
                 >
                     <option v-for="zone in timezones" :key="zone" :value="zone">
-                        {{ zone.replaceAll('_', ' ') }}
+                        {{ timezoneLabel(zone) }}
                     </option>
                 </select>
                 <p class="text-sm text-muted-foreground">
@@ -75,16 +76,16 @@ const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
                     </template>
                     <template
                         v-if="
-                            deviceTimezone !== timezone &&
-                            timezones.includes(deviceTimezone)
+                            thisDevice !== timezone &&
+                            timezones.includes(thisDevice)
                         "
                     >
                         This device is in
-                        {{ deviceTimezone.replaceAll('_', ' ') }}.
+                        {{ timezoneLabel(thisDevice) }}.
                         <button
                             type="button"
-                            class="font-medium text-foreground underline underline-offset-4"
-                            @click="timezone = deviceTimezone"
+                            class="rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            @click="timezone = thisDevice"
                         >
                             Use it
                         </button>

@@ -32,6 +32,15 @@ class Family extends Model
     public const DEFAULT_TIMEZONE = 'America/Toronto';
 
     /**
+     * Defaults for a family not yet saved, matching the table's.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'timezone' => self::DEFAULT_TIMEZONE,
+    ];
+
+    /**
      * The timezones a family can be in.
      *
      * @return list<string>

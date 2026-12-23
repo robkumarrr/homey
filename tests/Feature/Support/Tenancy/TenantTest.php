@@ -24,3 +24,13 @@ test('the current house skips archived houses', function () {
 
     expect($currentHouse->is($activeHouse))->toBeTrue();
 });
+
+test('work outside a request, like a scheduled job, gets today where the family lives', function () {
+    $this->travelTo('2026-12-01 02:00:00');
+    $toronto = Family::create(['name' => 'Our family']);
+    $auckland = Family::factory()->create(['timezone' => 'Pacific/Auckland']);
+    $tenant = app(Tenant::class);
+
+    expect($tenant->for($toronto, fn () => $tenant->today()->toDateString()))->toBe('2026-11-30')
+        ->and($tenant->for($auckland, fn () => $tenant->today()->toDateString()))->toBe('2026-12-01');
+});

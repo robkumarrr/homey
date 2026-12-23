@@ -91,7 +91,8 @@ class CommitmentController extends Controller
     }
 
     /**
-     * Archive a bill. Its dates stop from today, and earlier months keep it.
+     * Archive a bill. Today is the last day it can be due, and earlier bills
+     * stay.
      */
     public function archive(Commitment $commitment): RedirectResponse
     {
